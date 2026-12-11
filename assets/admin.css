@@ -1,0 +1,1167 @@
+/**
+ * CartTap – admin stylesheet.
+ *
+ * Everything is scoped under CartTap wrappers:
+ *   .carttap-settings   settings page wrapper (the page's .wrap)
+ *   .carttap-postbox    product-edit meta box (added by CartTap_Metabox)
+ *   .carttap-panel      inner panel of the meta box (#carttap-ai-writer-app)
+ *
+ * Assumed settings-page markup (adjust class names in one place if yours differ):
+ *   .carttap-settings-header > .carttap-logo (.carttap-logo-mark) + .carttap-settings-title + .carttap-settings-tagline
+ *   .carttap-card > .carttap-card-title + .carttap-card-desc
+ *   .carttap-provider-cards > label.carttap-provider-card (.is-selected)
+ *       > input.carttap-provider-input[type=radio] + .carttap-provider-name + .carttap-provider-desc (+ .carttap-provider-badge)
+ *   .carttap-field > .carttap-label + input / .carttap-key-row
+ *   #carttap-test-connection + .spinner + .carttap-test-result (.is-loading | .is-success | .is-error)
+ *   .carttap-status-badge (.is-connected | .is-disconnected | .is-error)
+ *   .carttap-info / .carttap-privacy
+ *
+ * No external fonts, images or stylesheets. System font stack inherited from wp-admin.
+ */
+
+/* ==========================================================================
+   1. Design tokens (scoped custom properties)
+   ========================================================================== */
+
+.carttap-settings,
+.carttap-postbox,
+.carttap-panel {
+	--ct-navy: #0f1b3d;
+	--ct-text: #334155;
+	--ct-muted: #566176;
+
+	--ct-border: #dde1ea;
+	--ct-input-border: #868fa3; /* >= 3:1 against white (WCAG 1.4.11) */
+	--ct-surface: #ffffff;
+	--ct-surface-soft: #f6f7fb;
+
+	--ct-accent: #4f46e5;
+	--ct-accent-strong: #4338ca;
+	--ct-accent-soft: #eef0ff;
+	--ct-accent-line: #d5d9f7;
+
+	--ct-success: #1f7a4a;
+	--ct-success-ink: #0e5a33;
+	--ct-success-bg: #ecf8f1;
+	--ct-success-border: #9bd3b3;
+
+	--ct-error: #b42335;
+	--ct-error-ink: #8f1a29;
+	--ct-error-bg: #fdf0f1;
+	--ct-error-border: #f0b4bb;
+
+	--ct-warn-ink: #5f3f00;
+	--ct-warn-bg: #fff8e6;
+	--ct-warn-border: #e8c778;
+
+	--ct-radius: 8px;
+	--ct-radius-lg: 12px;
+}
+
+@keyframes carttap-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* ==========================================================================
+   2. Shared primitives (settings page + editor panel)
+   ========================================================================== */
+
+.carttap-settings,
+.carttap-panel {
+	color: var(--ct-text);
+}
+
+/* Labels & fields */
+
+.carttap-settings .carttap-field,
+.carttap-panel .carttap-field {
+	margin: 0 0 20px;
+	min-width: 0;
+}
+
+.carttap-settings .carttap-label,
+.carttap-panel .carttap-label {
+	display: block;
+	margin: 0 0 6px;
+	color: var(--ct-navy);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-settings .carttap-optional,
+.carttap-panel .carttap-optional {
+	color: var(--ct-muted);
+	font-weight: 400;
+}
+
+.carttap-settings .description,
+.carttap-settings .carttap-help,
+.carttap-panel .description {
+	color: var(--ct-muted);
+	font-style: normal;
+}
+
+/* Text inputs, textarea, select */
+
+.carttap-settings input[type="text"],
+.carttap-settings input[type="password"],
+.carttap-settings input[type="url"],
+.carttap-settings select,
+.carttap-panel textarea,
+.carttap-panel select {
+	box-sizing: border-box;
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 1px solid var(--ct-input-border);
+	border-radius: var(--ct-radius);
+	background-color: var(--ct-surface);
+	color: var(--ct-navy);
+	font-size: 14px;
+	line-height: 1.5;
+	box-shadow: none;
+}
+
+.carttap-settings input[type="text"]:focus,
+.carttap-settings input[type="password"]:focus,
+.carttap-settings input[type="url"]:focus,
+.carttap-settings select:focus,
+.carttap-panel textarea:focus,
+.carttap-panel select:focus {
+	border-color: var(--ct-accent);
+	box-shadow: 0 0 0 1px var(--ct-accent);
+	outline: 2px solid transparent; /* visible in forced-colors mode */
+}
+
+.carttap-settings select,
+.carttap-panel select {
+	padding-right: 32px; /* room for the native WP arrow */
+	max-width: 100%;
+}
+
+/* Buttons – scoped, built on the native WP .button classes */
+
+.wp-core-ui .carttap-settings .button,
+.wp-core-ui .carttap-panel .button {
+	min-height: 38px;
+	padding: 0 16px;
+	border-radius: var(--ct-radius);
+	font-weight: 600;
+	line-height: 36px;
+	box-shadow: none;
+	border-color: var(--ct-accent);
+	background: var(--ct-surface);
+	color: var(--ct-accent-strong);
+}
+
+.wp-core-ui .carttap-settings .button:hover,
+.wp-core-ui .carttap-panel .button:hover {
+	border-color: var(--ct-accent-strong);
+	background: var(--ct-accent-soft);
+	color: var(--ct-accent-strong);
+}
+
+.wp-core-ui .carttap-settings .button.button-primary,
+.wp-core-ui .carttap-panel .button.button-primary {
+	border-color: var(--ct-accent);
+	background: var(--ct-accent);
+	color: #fff;
+}
+
+.wp-core-ui .carttap-settings .button.button-primary:hover,
+.wp-core-ui .carttap-panel .button.button-primary:hover {
+	border-color: var(--ct-accent-strong);
+	background: var(--ct-accent-strong);
+	color: #fff;
+}
+
+.wp-core-ui .carttap-settings .button:focus,
+.wp-core-ui .carttap-panel .button:focus {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.wp-core-ui .carttap-settings .button:active,
+.wp-core-ui .carttap-panel .button:active {
+	transform: none;
+}
+
+/*
+ * WordPress styles :disabled buttons with !important, so the branded
+ * "generating" look has to use !important too. Limited to the busy state.
+ */
+.wp-core-ui .carttap-panel .button.button-primary[aria-busy="true"]:disabled,
+.wp-core-ui .carttap-settings .button[aria-busy="true"]:disabled {
+	border-color: var(--ct-accent) !important;
+	background: var(--ct-accent) !important;
+	color: #fff !important;
+	opacity: 0.85;
+	cursor: progress;
+}
+
+/* Loading spinner (replaces WP's gif with a lightweight CSS ring) */
+
+.carttap-settings .spinner,
+.carttap-panel .spinner {
+	box-sizing: border-box;
+	float: none;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	border: 2px solid var(--ct-accent-line);
+	border-top-color: var(--ct-accent);
+	border-radius: 50%;
+	background: none;
+	opacity: 1;
+}
+
+/* Inline notices */
+
+.carttap-settings .notice,
+.carttap-panel .notice {
+	margin: 0 0 20px;
+	padding: 4px 14px;
+	border: 1px solid var(--ct-border);
+	border-left-width: 4px;
+	border-radius: var(--ct-radius);
+	background: var(--ct-surface);
+	color: var(--ct-text);
+	box-shadow: none;
+}
+
+.carttap-settings .notice p,
+.carttap-panel .notice p {
+	margin: 0.6em 0;
+	color: inherit;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.carttap-settings .notice a,
+.carttap-panel .notice a {
+	color: var(--ct-accent-strong);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.carttap-settings .notice a:focus,
+.carttap-panel .notice a:focus {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.carttap-settings .notice-success,
+.carttap-panel .notice-success {
+	border-color: var(--ct-success-border);
+	border-left-color: var(--ct-success);
+	background: var(--ct-success-bg);
+	color: var(--ct-success-ink);
+}
+
+.carttap-settings .notice-error,
+.carttap-panel .notice-error {
+	border-color: var(--ct-error-border);
+	border-left-color: var(--ct-error);
+	background: var(--ct-error-bg);
+	color: var(--ct-error-ink);
+}
+
+.carttap-settings .notice-warning,
+.carttap-panel .notice-warning,
+.carttap-panel .carttap-notice-missing-key {
+	border-color: var(--ct-warn-border);
+	border-left-color: #c28a00;
+	background: var(--ct-warn-bg);
+	color: var(--ct-warn-ink);
+}
+
+/* ==========================================================================
+   3. Settings page
+   ========================================================================== */
+
+.carttap-settings {
+	max-width: 920px;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.carttap-settings h1,
+.carttap-settings h2,
+.carttap-settings h3 {
+	color: var(--ct-navy);
+}
+
+/* Header / logo */
+
+.carttap-settings .carttap-settings-header {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 20px 0 24px;
+}
+
+.carttap-settings .carttap-logo {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+}
+
+.carttap-settings .carttap-logo img,
+.carttap-settings .carttap-logo svg {
+	display: block;
+	width: 40px;
+	height: 40px;
+}
+
+.carttap-settings .carttap-logo-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	background: var(--ct-accent);
+	color: #fff;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.carttap-settings .carttap-settings-title,
+.carttap-settings .carttap-settings-header h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+}
+
+.carttap-settings .carttap-settings-tagline {
+	margin: 2px 0 0;
+	color: var(--ct-muted);
+	font-size: 14px;
+}
+
+/* Cards */
+
+.carttap-settings .carttap-card {
+	margin: 0 0 20px;
+	padding: 24px;
+	border: 1px solid var(--ct-border);
+	border-radius: var(--ct-radius-lg);
+	background: var(--ct-surface);
+}
+
+.carttap-settings .carttap-card-title {
+	margin: 0 0 4px;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-settings .carttap-card-desc {
+	margin: 0 0 20px;
+	color: var(--ct-muted);
+}
+
+/* Provider selection cards */
+
+.carttap-settings .carttap-provider-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 14px;
+	margin: 0 0 24px;
+}
+
+.carttap-settings .carttap-provider-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	padding: 18px 48px 18px 18px;
+	border: 1px solid var(--ct-border);
+	border-radius: var(--ct-radius-lg);
+	background: var(--ct-surface);
+	cursor: pointer;
+}
+
+.carttap-settings .carttap-provider-card:hover {
+	border-color: var(--ct-accent-line);
+	background: var(--ct-surface-soft);
+}
+
+/* The radio fills the card: whole card is clickable and keyboard-focusable. */
+.carttap-settings .carttap-provider-card .carttap-provider-input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.carttap-settings .carttap-provider-name {
+	color: var(--ct-navy);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-settings .carttap-provider-desc {
+	color: var(--ct-muted);
+	font-size: 13px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.carttap-settings .carttap-provider-badge {
+	align-self: flex-start;
+	margin-top: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--ct-accent-soft);
+	color: var(--ct-accent-strong);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+/* Radio-style indicator */
+.carttap-settings .carttap-provider-card::after {
+	content: "";
+	position: absolute;
+	top: 18px;
+	right: 18px;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--ct-input-border);
+	border-radius: 50%;
+	background: var(--ct-surface);
+	pointer-events: none;
+}
+
+/* Selected state: class hook (works everywhere) … */
+.carttap-settings .carttap-provider-card.is-selected {
+	border-color: var(--ct-accent);
+	background: var(--ct-accent-soft);
+	box-shadow: 0 0 0 1px var(--ct-accent);
+}
+
+.carttap-settings .carttap-provider-card.is-selected::after {
+	border-color: var(--ct-accent);
+	background: var(--ct-accent);
+	box-shadow: inset 0 0 0 3px var(--ct-surface);
+}
+
+/* … and :has() for markup that does not toggle .is-selected (kept as separate rules). */
+.carttap-settings .carttap-provider-card:has(.carttap-provider-input:checked) {
+	border-color: var(--ct-accent);
+	background: var(--ct-accent-soft);
+	box-shadow: 0 0 0 1px var(--ct-accent);
+}
+
+.carttap-settings .carttap-provider-card:has(.carttap-provider-input:checked)::after {
+	border-color: var(--ct-accent);
+	background: var(--ct-accent);
+	box-shadow: inset 0 0 0 3px var(--ct-surface);
+}
+
+.carttap-settings .carttap-provider-card:focus-within {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: 2px;
+}
+
+/* API key field */
+
+.carttap-settings .carttap-key-row {
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+	max-width: 560px;
+}
+
+.carttap-settings .carttap-key-row input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.carttap-settings input[type="password"],
+.carttap-settings .carttap-api-key {
+	width: 100%;
+	max-width: 560px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	font-size: 13px;
+	letter-spacing: 0.02em;
+}
+
+.carttap-settings input[type="text"],
+.carttap-settings input[type="url"] {
+	width: 100%;
+	max-width: 560px;
+}
+
+/* Action row: Save Settings + Test Connection */
+
+.carttap-settings .carttap-actions,
+.carttap-settings p.submit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 24px 0 0;
+	padding: 0;
+}
+
+/* Connection status */
+
+.carttap-settings .carttap-test-result {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 20px;
+	color: var(--ct-muted);
+	font-size: 13px;
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.carttap-settings .carttap-test-result:empty {
+	display: none;
+}
+
+.carttap-settings .carttap-test-result::before,
+.carttap-settings .carttap-status-badge::before {
+	content: "";
+	display: inline-grid;
+	flex: none;
+	box-sizing: border-box;
+	width: 18px;
+	height: 18px;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--ct-input-border);
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.carttap-settings .carttap-test-result.is-success,
+.carttap-settings .carttap-status-badge.is-connected {
+	color: var(--ct-success-ink);
+}
+
+.carttap-settings .carttap-test-result.is-success::before,
+.carttap-settings .carttap-status-badge.is-connected::before {
+	background: var(--ct-success);
+	content: "\2713";
+	content: "\2713" / ""; /* decorative: hidden from screen readers where supported */
+}
+
+.carttap-settings .carttap-test-result.is-error,
+.carttap-settings .carttap-status-badge.is-error {
+	color: var(--ct-error-ink);
+}
+
+.carttap-settings .carttap-test-result.is-error::before,
+.carttap-settings .carttap-status-badge.is-error::before {
+	background: var(--ct-error);
+	content: "!";
+	content: "!" / "";
+}
+
+.carttap-settings .carttap-test-result.is-loading::before {
+	border: 2px solid var(--ct-accent-line);
+	border-top-color: var(--ct-accent);
+	background: none;
+}
+
+.carttap-settings .carttap-status-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px 4px 8px;
+	border: 1px solid var(--ct-border);
+	border-radius: 999px;
+	background: var(--ct-surface-soft);
+	color: var(--ct-muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-settings .carttap-status-badge.is-connected {
+	border-color: var(--ct-success-border);
+	background: var(--ct-success-bg);
+}
+
+.carttap-settings .carttap-status-badge.is-error {
+	border-color: var(--ct-error-border);
+	background: var(--ct-error-bg);
+}
+
+/* Informational / privacy sections */
+
+.carttap-settings .carttap-info,
+.carttap-settings .carttap-privacy {
+	margin: 0 0 20px;
+	padding: 18px 20px;
+	border: 1px solid var(--ct-border);
+	border-left: 4px solid var(--ct-accent);
+	border-radius: var(--ct-radius-lg);
+	background: var(--ct-surface-soft);
+	color: var(--ct-text);
+}
+
+.carttap-settings .carttap-privacy {
+	border-color: var(--ct-accent-line);
+	border-left-color: var(--ct-accent);
+	background: var(--ct-accent-soft);
+}
+
+.carttap-settings .carttap-info h2,
+.carttap-settings .carttap-info h3,
+.carttap-settings .carttap-privacy h2,
+.carttap-settings .carttap-privacy h3 {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.carttap-settings .carttap-info p,
+.carttap-settings .carttap-privacy p {
+	margin: 0 0 0.6em;
+	overflow-wrap: anywhere;
+}
+
+.carttap-settings .carttap-info p:last-child,
+.carttap-settings .carttap-privacy p:last-child {
+	margin-bottom: 0;
+}
+
+.carttap-settings .carttap-info a,
+.carttap-settings .carttap-privacy a {
+	color: var(--ct-accent-strong);
+	text-decoration: underline;
+}
+
+.carttap-settings .carttap-info a:focus,
+.carttap-settings .carttap-privacy a:focus {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* WordPress settings-table markup, if the page uses it */
+
+.carttap-settings .form-table th {
+	color: var(--ct-navy);
+	font-weight: 600;
+}
+
+/* ==========================================================================
+   4. Product editor panel (meta box)
+   ========================================================================== */
+
+/* Postbox chrome */
+
+.postbox.carttap-postbox {
+	border-color: var(--ct-border);
+	border-radius: var(--ct-radius-lg);
+	box-shadow: none;
+}
+
+.postbox.carttap-postbox .postbox-header {
+	border-bottom-color: var(--ct-border);
+	border-radius: 11px 11px 0 0;
+	background: var(--ct-surface);
+}
+
+.postbox.carttap-postbox.closed .postbox-header {
+	border-bottom: 0;
+	border-radius: 11px;
+}
+
+.postbox.carttap-postbox .postbox-header .hndle {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 10px;
+	padding: 14px 20px;
+	color: var(--ct-navy);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.postbox.carttap-postbox .postbox-header .hndle::before {
+	content: "";
+	flex: none;
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+	background: var(--ct-accent);
+}
+
+.postbox.carttap-postbox .handlediv:hover .toggle-indicator,
+.postbox.carttap-postbox .handlediv:focus .toggle-indicator {
+	color: var(--ct-accent-strong);
+}
+
+.postbox.carttap-postbox .handlediv:focus,
+.postbox.carttap-postbox .handle-order-higher:focus,
+.postbox.carttap-postbox .handle-order-lower:focus {
+	box-shadow: 0 0 0 2px var(--ct-accent);
+	outline: 2px solid transparent;
+}
+
+.postbox.carttap-postbox .inside {
+	margin: 0;
+	padding: 0;
+}
+
+/* Panel body */
+
+.carttap-panel {
+	box-sizing: border-box;
+	padding: 20px 24px 24px;
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.carttap-panel .carttap-subtitle {
+	margin: 0 0 20px;
+	color: var(--ct-muted);
+	font-size: 14px;
+	font-style: normal;
+}
+
+/* Product title context */
+
+.carttap-panel .carttap-product-title {
+	margin: 0;
+	padding: 10px 14px;
+	border: 1px solid var(--ct-border);
+	border-left: 3px solid var(--ct-accent);
+	border-radius: var(--ct-radius);
+	background: var(--ct-surface-soft);
+	color: var(--ct-navy);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.carttap-panel .carttap-product-title.is-empty {
+	color: var(--ct-muted);
+	font-weight: 400;
+}
+
+/* Keywords textarea */
+
+.carttap-panel textarea {
+	display: block;
+	width: 100%;
+	min-height: 120px;
+	resize: vertical;
+}
+
+.carttap-panel textarea::placeholder {
+	color: var(--ct-muted);
+	opacity: 1;
+}
+
+.carttap-panel .carttap-counter {
+	margin: 6px 0 0;
+	text-align: right;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Tone selector */
+
+.carttap-panel select {
+	min-width: 220px;
+}
+
+/* Generate action */
+
+.carttap-panel .carttap-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin: 4px 0 0;
+}
+
+.wp-core-ui .carttap-panel .carttap-actions .button.button-primary {
+	min-height: 42px;
+	padding: 0 22px;
+	font-size: 14px;
+	line-height: 40px;
+}
+
+.carttap-panel.is-busy .carttap-results {
+	opacity: 0.6;
+}
+
+/* Notices inside the panel */
+
+.carttap-panel #carttap-error {
+	margin: 16px 0 0;
+}
+
+.carttap-panel .carttap-results .carttap-notice {
+	margin: 16px 0 0;
+}
+
+/* Generated content preview */
+
+.carttap-panel .carttap-results {
+	margin-top: 28px;
+	padding-top: 24px;
+	border-top: 1px solid var(--ct-border);
+}
+
+.carttap-panel .carttap-results-heading {
+	margin: 0 0 16px;
+	padding: 0;
+	color: var(--ct-navy);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-panel .carttap-result {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	margin: 0 0 16px;
+	padding: 18px 20px;
+	border: 1px solid var(--ct-border);
+	border-radius: var(--ct-radius-lg);
+	background: var(--ct-surface);
+}
+
+.carttap-panel .carttap-result h4 {
+	margin: 0 0 10px;
+	padding: 0;
+	color: var(--ct-navy);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-panel .carttap-result-body {
+	box-sizing: border-box;
+	width: 100%;
+	max-height: 360px;
+	margin: 0;
+	padding: 14px 16px;
+	overflow: auto;
+	border: 1px solid #eceef4;
+	border-radius: var(--ct-radius);
+	background: var(--ct-surface-soft);
+	color: var(--ct-text);
+	font-size: 14px;
+	line-height: 1.65;
+	overflow-wrap: anywhere; /* long unbroken strings never overflow the card */
+}
+
+.carttap-panel .carttap-result-body:focus {
+	outline: 2px solid var(--ct-accent);
+	outline-offset: 2px;
+}
+
+/* Safe rich text rendered from provider output */
+
+.carttap-panel .carttap-result-body p {
+	margin: 0 0 0.9em;
+}
+
+.carttap-panel .carttap-result-body > :last-child {
+	margin-bottom: 0;
+}
+
+.carttap-panel .carttap-result-body h2,
+.carttap-panel .carttap-result-body h3,
+.carttap-panel .carttap-result-body h4 {
+	margin: 1.1em 0 0.4em;
+	padding: 0;
+	color: var(--ct-navy);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.carttap-panel .carttap-result-body > :first-child {
+	margin-top: 0;
+}
+
+.carttap-panel .carttap-result-body ul,
+.carttap-panel .carttap-result-body ol {
+	margin: 0 0 0.9em;
+	padding-left: 1.4em;
+}
+
+.carttap-panel .carttap-result-body ul {
+	list-style: disc;
+}
+
+.carttap-panel .carttap-result-body ol {
+	list-style: decimal;
+}
+
+.carttap-panel .carttap-result-body li {
+	margin: 0 0 0.35em;
+}
+
+.carttap-panel .carttap-result-body blockquote {
+	margin: 0 0 0.9em;
+	padding: 2px 0 2px 14px;
+	border-left: 3px solid var(--ct-accent-line);
+	color: var(--ct-muted);
+}
+
+/* SEO bullets list is itself the body element */
+
+.carttap-panel ul.carttap-bullets {
+	padding: 14px 16px 14px 36px;
+	list-style: disc;
+}
+
+.carttap-panel ul.carttap-bullets li {
+	margin: 0 0 0.4em;
+}
+
+.carttap-panel ul.carttap-bullets li:last-child {
+	margin-bottom: 0;
+}
+
+/* Insertion buttons */
+
+.wp-core-ui .carttap-panel .carttap-result .button {
+	margin-top: 12px;
+}
+
+.carttap-panel .carttap-insert-note {
+	margin: 4px 0 0;
+	font-size: 12px;
+}
+
+/* Honour the hidden attribute despite component display rules. Keep last in this section. */
+.carttap-panel [hidden],
+.carttap-settings [hidden] {
+	display: none;
+}
+
+/* ==========================================================================
+   5. Small screens (WP admin switches to its mobile layout at 782px)
+   ========================================================================== */
+
+@media (max-width: 782px) {
+	.carttap-settings .carttap-card {
+		padding: 20px;
+	}
+
+	.carttap-panel {
+		padding: 16px 16px 20px;
+	}
+
+	.carttap-settings input[type="text"],
+	.carttap-settings input[type="password"],
+	.carttap-settings input[type="url"],
+	.carttap-settings select,
+	.carttap-panel textarea,
+	.carttap-panel select {
+		min-height: 44px;
+		font-size: 16px; /* prevents iOS zoom-on-focus */
+	}
+
+	.wp-core-ui .carttap-settings .button,
+	.wp-core-ui .carttap-panel .button {
+		min-height: 44px;
+		line-height: 42px;
+	}
+
+	.postbox.carttap-postbox .postbox-header .hndle {
+		padding: 12px 16px;
+	}
+}
+
+@media (max-width: 600px) {
+	.carttap-settings .carttap-settings-header {
+		align-items: flex-start;
+	}
+
+	.carttap-settings .carttap-provider-cards {
+		grid-template-columns: 1fr;
+	}
+
+	.carttap-settings .carttap-key-row {
+		flex-direction: column;
+	}
+
+	.carttap-settings .carttap-actions,
+	.carttap-settings p.submit,
+	.carttap-panel .carttap-actions {
+		align-items: stretch;
+	}
+
+	.wp-core-ui .carttap-settings .carttap-actions .button,
+	.wp-core-ui .carttap-settings p.submit .button,
+	.wp-core-ui .carttap-panel .carttap-actions .button.button-primary,
+	.wp-core-ui .carttap-panel .carttap-result .button {
+		width: 100%;
+		text-align: center;
+	}
+
+	.carttap-panel select {
+		width: 100%;
+		min-width: 0;
+	}
+
+	.carttap-panel .carttap-result {
+		padding: 16px;
+	}
+
+	.carttap-panel .carttap-result-body {
+		max-height: 280px;
+	}
+}
+
+/* ==========================================================================
+   6. Motion and high-contrast preferences
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+	.carttap-settings .spinner.is-active,
+	.carttap-panel .spinner.is-active,
+	.carttap-settings .carttap-test-result.is-loading::before {
+		animation: carttap-spin 0.8s linear infinite;
+	}
+
+	.carttap-settings .carttap-provider-card,
+	.wp-core-ui .carttap-settings .button,
+	.wp-core-ui .carttap-panel .button,
+	.carttap-panel .carttap-results {
+		transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+	}
+}
+
+@media (forced-colors: active) {
+	.carttap-settings .carttap-provider-card.is-selected {
+		outline: 2px solid Highlight;
+	}
+
+	.carttap-settings .carttap-provider-card:has(.carttap-provider-input:checked) {
+		outline: 2px solid Highlight;
+	}
+
+	.carttap-panel .carttap-product-title {
+		border-left-color: Highlight;
+	}
+}
+
+/* ==========================================================================
+   7. Meta box theme toggle + Dark Mode
+   Scoped strictly to .carttap-panel / .postbox.carttap-postbox.
+   Theme is set via data-carttap-theme (see assets/admin.js).
+   ========================================================================== */
+
+.carttap-panel{box-sizing:border-box;padding:16px;border:1px solid transparent;border-radius:12px}
+.carttap-panel__header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 12px}
+.carttap-panel__header .carttap-subtitle{margin:0}
+.carttap-theme-toggle{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:36px;height:36px;margin:0;padding:0;color:#667085;background:#fff;border:1px solid #d0d5dd;border-radius:999px;cursor:pointer;transition:color .15s,background-color .15s,border-color .15s}
+.carttap-theme-toggle:hover{color:#4646b8;background:#f4f3ff;border-color:#5b5bd6}
+.carttap-theme-toggle:focus-visible{outline:2px solid #5b5bd6;outline-offset:2px}
+.carttap-theme-toggle__icon{display:inline-flex}
+.carttap-theme-toggle__icon svg{display:block;width:18px;height:18px}
+.carttap-theme-toggle__icon--sun{display:none}
+
+/* Postbox chrome (header strip above the panel) follows the theme. */
+.postbox.carttap-postbox[data-carttap-theme="dark"]{background:#0f172a;border-color:#334155}
+.postbox.carttap-postbox[data-carttap-theme="dark"] .postbox-header{background:#0f172a;border-bottom-color:#334155}
+.postbox.carttap-postbox[data-carttap-theme="dark"] .postbox-header .hndle{color:#f8fafc}
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handlediv,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handlediv .toggle-indicator,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handle-order-higher,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handle-order-lower,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handle-order-higher .order-higher-indicator,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handle-order-lower .order-lower-indicator{color:#cbd5e1}
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handlediv:hover .toggle-indicator,
+.postbox.carttap-postbox[data-carttap-theme="dark"] .handlediv:focus .toggle-indicator{color:#a5b4fc}
+
+/* Panel */
+.carttap-panel[data-carttap-theme="dark"]{color:#cbd5e1;background:#0f172a;border-color:#334155;color-scheme:dark}
+.carttap-panel[data-carttap-theme="dark"] .carttap-theme-toggle{color:#e2e8f0;background:#1e293b;border-color:#475569}
+.carttap-panel[data-carttap-theme="dark"] .carttap-theme-toggle:hover{color:#fff;background:#334155;border-color:#6366f1}
+.carttap-panel[data-carttap-theme="dark"] .carttap-theme-toggle:focus-visible{outline-color:#818cf8}
+.carttap-panel[data-carttap-theme="dark"] .carttap-theme-toggle__icon--moon{display:none}
+.carttap-panel[data-carttap-theme="dark"] .carttap-theme-toggle__icon--sun{display:inline-flex;color:#fbbf24}
+
+/* Text */
+.carttap-panel[data-carttap-theme="dark"] .carttap-results-heading,
+.carttap-panel[data-carttap-theme="dark"] .carttap-result h4,
+.carttap-panel[data-carttap-theme="dark"] .carttap-label{color:#f8fafc}
+.carttap-panel[data-carttap-theme="dark"] .description,
+.carttap-panel[data-carttap-theme="dark"] .carttap-subtitle,
+.carttap-panel[data-carttap-theme="dark"] .carttap-counter,
+.carttap-panel[data-carttap-theme="dark"] .carttap-optional,
+.carttap-panel[data-carttap-theme="dark"] .carttap-insert-note{color:#94a3b8}
+
+/* Product title */
+.carttap-panel[data-carttap-theme="dark"] .carttap-product-title{color:#f8fafc;background:#1e293b;border:1px solid #334155;border-left:4px solid #6366f1}
+.carttap-panel[data-carttap-theme="dark"] .carttap-product-title.is-empty{color:#94a3b8}
+
+/* Inputs */
+.carttap-panel[data-carttap-theme="dark"] #carttap-highlights,
+.carttap-panel[data-carttap-theme="dark"] #carttap-tone{color:#f8fafc;background-color:#0f172a;border-color:#475569;box-shadow:none}
+.carttap-panel[data-carttap-theme="dark"] #carttap-highlights::placeholder{color:#94a3b8;opacity:1}
+.carttap-panel[data-carttap-theme="dark"] #carttap-highlights:focus,
+.carttap-panel[data-carttap-theme="dark"] #carttap-tone:focus{border-color:#6366f1;box-shadow:0 0 0 1px #6366f1}
+.carttap-panel[data-carttap-theme="dark"] #carttap-tone option{color:#f8fafc;background-color:#0f172a}
+.carttap-panel[data-carttap-theme="dark"] #carttap-tone{background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23cbd5e1%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Buttons (Generate + Insert) */
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button{color:#a5b4fc;background:#1e293b;border-color:#475569}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button:hover,
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button:focus{color:#e0e7ff;background:#312e81;border-color:#6366f1}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button.button-primary{color:#fff;background:#4f46e5;border-color:#4f46e5}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button.button-primary:hover,
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button.button-primary:focus{color:#fff;background:#4338ca;border-color:#4338ca}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button:focus{outline:2px solid #818cf8;outline-offset:2px;box-shadow:none}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button:disabled,
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button[disabled]{color:#94a3b8!important;background:#1e293b!important;border-color:#334155!important;box-shadow:none!important}
+.wp-core-ui .carttap-panel[data-carttap-theme="dark"] .button.button-primary[aria-busy="true"]:disabled{color:#fff!important;background:#4f46e5!important;border-color:#4f46e5!important}
+.carttap-panel[data-carttap-theme="dark"] .spinner{border-color:#475569;border-top-color:#a5b4fc}
+
+/* Notices */
+.carttap-panel[data-carttap-theme="dark"] .notice{color:#f8fafc;background:#1e293b;border-top-color:#334155;border-right-color:#334155;border-bottom-color:#334155;box-shadow:none}
+.carttap-panel[data-carttap-theme="dark"] .notice a{color:#a5b4fc}
+.carttap-panel[data-carttap-theme="dark"] .notice-error{color:#fecaca;background:#2b1620;border-left-color:#f87171}
+.carttap-panel[data-carttap-theme="dark"] .notice-warning,
+.carttap-panel[data-carttap-theme="dark"] .carttap-notice-missing-key{color:#fde68a;background:#2a2312;border-left-color:#fbbf24}
+.carttap-panel[data-carttap-theme="dark"] .notice-success{color:#bbf7d0;background:#10261a;border-left-color:#4ade80}
+
+/* Generated content cards */
+.carttap-panel[data-carttap-theme="dark"] .carttap-results{border-top-color:#334155}
+.carttap-panel[data-carttap-theme="dark"] .carttap-result{background:#1e293b;border-color:#334155}
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body{color:#f8fafc;background:#0f172a;border:1px solid #334155}
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body h2,
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body h3,
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body h4{color:#f8fafc}
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body blockquote{color:#cbd5e1;border-left-color:#475569}
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body:focus,
+.carttap-panel[data-carttap-theme="dark"] .carttap-result-body:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
